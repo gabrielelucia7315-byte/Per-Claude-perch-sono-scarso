@@ -198,7 +198,8 @@ compose.desktop {
             }
             targetFormats(*listTarget.toTypedArray())
             modules("jdk.unsupported")
-            packageName = "SimpMusic"
+            // SimpMusic Connect sits beside the official app: its own name, so neither replaces the other.
+            packageName = "SimpMusicConnect"
             macOS {
                 val formatedDate =
                     Instant.now().let {

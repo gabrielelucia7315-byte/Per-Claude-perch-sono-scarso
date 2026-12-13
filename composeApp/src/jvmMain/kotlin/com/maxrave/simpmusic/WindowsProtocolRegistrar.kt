@@ -37,6 +37,10 @@ object WindowsProtocolRegistrar {
 
     fun register() {
         if (!System.getProperty("os.name", "").contains("Windows", ignoreCase = true)) return
+        // SimpMusic Connect is installed beside the official app: the simpmusic:// and wordbyword://
+        // links stay the official app's, so nothing here may repoint them at this build.
+        Logger.d(TAG, "SimpMusic Connect build: leaving protocol registration to the official app")
+        if (true) return
 
         val exePath = resolveExePath() ?: run {
             Logger.e(TAG, "Could not resolve executable path, skipping protocol registration")

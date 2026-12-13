@@ -1200,4 +1200,32 @@
     <string name="app_icon_minimalism_dark">Minimalismo scuro</string>
     <string name="app_icon_pixel">Pixel</string>
     <string name="app_icon_close_warning">Cambiare l'icona dell'applicazione chiuderà la tua app. Aprila di nuovo dalla nuova icona. Vuoi davvero procedere?</string>
+    <!-- SimpMusic Connect -->
+    <string name="connect_title">Dispositivi</string>
+    <string name="connect_intro">Collega i tuoi dispositivi con un codice: vedi cosa sta suonando ognuno, lo comandi da qui e sposti la riproduzione da uno all'altro.</string>
+    <string name="connect_create">Configura su questo dispositivo</string>
+    <string name="connect_have_code">Ho già un codice</string>
+    <string name="connect_code_hint">Codice di collegamento</string>
+    <string name="connect_join">Collega</string>
+    <string name="connect_invalid_code">Codice non valido</string>
+    <string name="connect_code_label">Codice per gli altri dispositivi</string>
+    <string name="connect_code_desc">Inseriscilo in SimpMusic Connect su ognuno degli altri dispositivi.</string>
+    <string name="connect_this_device">Questo dispositivo</string>
+    <string name="connect_rename">Rinomina</string>
+    <string name="connect_device_name">Nome del dispositivo</string>
+    <string name="connect_status_online">Connesso</string>
+    <string name="connect_status_connecting">Connessione…</string>
+    <string name="connect_status_no_server">Server relay non impostato</string>
+    <string name="connect_server">Server relay</string>
+    <string name="connect_no_devices">Nessun altro dispositivo è online. Apri SimpMusic Connect con lo stesso codice su un altro dispositivo.</string>
+    <string name="connect_nothing_playing">Niente in riproduzione</string>
+    <string name="connect_play_here">Riproduci qui</string>
+    <string name="connect_transfer_to">Sposta su %1$s</string>
+    <string name="connect_playing_on">In riproduzione su %1$s</string>
+    <string name="connect_queue">Coda</string>
+    <string name="connect_leave">Scollega questo dispositivo</string>
+    <string name="connect_save">Salva</string>
+    <string name="connect_cancel">Annulla</string>
+    <string name="connect_volume">Volume</string>
+    <string name="connect_copied">Codice copiato</string>
 </resources>

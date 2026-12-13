@@ -5,6 +5,7 @@ import com.maxrave.simpmusic.utils.VersionManager
 import com.maxrave.simpmusic.viewModel.AnalyticsViewModel
 import com.maxrave.simpmusic.viewModel.BlockedContentViewModel
 import com.maxrave.simpmusic.viewModel.ListenTogetherSettingsViewModel
+import com.maxrave.simpmusic.viewModel.ConnectViewModel
 import com.maxrave.simpmusic.viewModel.ListenTogetherViewModel
 import com.maxrave.simpmusic.viewModel.ArtistViewModel
 import com.maxrave.simpmusic.viewModel.BrowseViewModel
@@ -255,6 +256,12 @@ val viewModelModule =
         }
         viewModel {
             ListenTogetherSettingsViewModel(get())
+        }
+        viewModel {
+            ConnectViewModel(
+                repository = get(),
+                handler = get(),
+            )
         }
         viewModel {
             ListenTogetherViewModel(

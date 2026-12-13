@@ -1637,6 +1637,10 @@ class SharedViewModel(
         packageName: String,
         signingCerts: List<String>,
     ) {
+        // SimpMusic Connect is a personal build under its own package and signing key, installed
+        // beside the official app (GPL-3.0 allows that). It is not a repackaged copy of the official
+        // APK, so the official-build gate does not apply to it.
+        if (packageName.endsWith(".connect")) return
         if (packageName !in Config.OFFICIAL_PACKAGE_NAMES) {
             _isOfficialBuild.value = false
             return

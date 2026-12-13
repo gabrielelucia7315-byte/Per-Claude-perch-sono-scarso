@@ -22,7 +22,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.maxrave.simpmusic"
+        // SimpMusic Connect installs beside the official app, so it needs a package of its own.
+        applicationId = "com.maxrave.simpmusic.connect"
         minSdk = 26
         targetSdk = 36
         versionCode =
@@ -85,8 +86,20 @@ android {
         }
     }
 
+    // A test key kept in the repository on purpose: every CI build is signed alike, so a new APK
+    // installs over the previous one. It signs a personal test build only, never a release.
+    signingConfigs {
+        create("connect") {
+            storeFile = file("connect-test.jks")
+            storePassword = "simpmusic-connect"
+            keyAlias = "connect"
+            keyPassword = "simpmusic-connect"
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("connect")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
