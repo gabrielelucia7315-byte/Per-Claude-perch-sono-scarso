@@ -1,0 +1,13 @@
+# SimpMusic Connect relay. Piano gratuito di Cloudflare: Workers + Durable Objects (SQLite).
+name = "simpmusic-connect-relay"
+main = "src/index.ts"
+compatibility_date = "2025-04-07"
+
+[[durable_objects.bindings]]
+name = "GROUPS"
+class_name = "DeviceGroup"
+
+# Il piano gratuito accetta solo Durable Objects con storage SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DeviceGroup"]
