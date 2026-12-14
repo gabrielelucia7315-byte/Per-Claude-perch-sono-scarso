@@ -43,9 +43,8 @@ jobs:
         include:
           - name: windows
             os: windows-latest
-          # Linux paused for now (Android + Windows only); re-add later:
-          # - name: linux
-          #   os: ubuntu-22.04
+          - name: linux
+            os: ubuntu-22.04
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
