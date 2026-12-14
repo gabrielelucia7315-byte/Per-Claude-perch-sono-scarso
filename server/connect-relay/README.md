@@ -41,3 +41,5 @@ npm test                         # in un altro
 Il testo `ping` riceve `pong` senza svegliare il server (keep-alive).
 Limiti: 16 dispositivi per gruppo, 64 KB per messaggio. Un dispositivo che si
 riconnette sostituisce la vecchia connessione senza generare un `leave`.
+
+Il deploy parte da solo con il workflow "SimpMusic Connect relay deploy" a ogni modifica di questa cartella.
