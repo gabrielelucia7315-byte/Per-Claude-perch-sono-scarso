@@ -36,7 +36,7 @@ actual fun isPlatformCastAvailable(): Boolean = false
         )
     }
 }
-@Composable actual fun rememberDeviceVolumeController(): DeviceVolumeController? = null
+@Composable actual fun rememberLocalDeviceVolumeController(): DeviceVolumeController? = null
 @Composable actual fun rememberLocalNetworkPermission(): LocalNetworkPermissionRequester = remember {
     // iOS shows its own permission prompt on the first local-network connection.
     object : LocalNetworkPermissionRequester { override fun requestIfNeeded(url: String) {} }

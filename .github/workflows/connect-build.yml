@@ -1,5 +1,6 @@
-# SimpMusic Connect test builds: an APK for the phone and portable Windows/Linux apps.
-# Runs on every push to feat/connect, or by hand from the Actions tab.
+# SimpMusic Connect builds: an APK for the phone, a Windows installer, portable Windows/Linux apps and
+# an Arch PKGBUILD. Runs on every push to feat/connect, or by hand from the Actions tab; each run
+# replaces the "connect-latest" release with what it built.
 name: SimpMusic Connect build
 on:
   workflow_dispatch:
@@ -72,6 +73,19 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path desktopApp/build/compose/binaries/main/app/SimpMusicConnect -DestinationPath SimpMusicConnect-windows.zip
 
+      - name: Installer (Windows)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $version = (Select-String -Path gradle/libs.versions.toml -Pattern '^version-name = "(.+)"').Matches[0].Groups[1].Value
+          $source = (Resolve-Path desktopApp/build/compose/binaries/main/app/SimpMusicConnect).Path
+          Push-Location packaging/windows
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version.${{ github.run_number }}" "/DSourceDir=$source" SimpMusicConnect.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Move-Item packaging/windows/SimpMusicConnect-setup.exe SimpMusicConnect-setup.exe
+
       - name: Pack (Linux)
         if: matrix.name == 'linux'
         run: tar -C desktopApp/build/compose/binaries/main/app -czf SimpMusicConnect-linux.tar.gz SimpMusicConnect
@@ -81,3 +95,40 @@ jobs:
         with:
           name: SimpMusicConnect-${{ matrix.name }}
           path: SimpMusicConnect-*
+
+  release:
+    name: Release connect-latest
+    needs: [android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: connect-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download builds
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Arch PKGBUILD
+        run: |
+          version=$(sed -n 's/^version-name = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          pkgver="${version}.r${{ github.run_number }}"
+          url="https://github.com/${{ github.repository }}/releases/download/${TAG}/SimpMusicConnect-linux.tar.gz"
+          sha=$(sha256sum dist/SimpMusicConnect-linux.tar.gz | cut -d' ' -f1)
+          sed -e "s|@PKGVER@|${pkgver}|g" -e "s|@URL@|${url}|g" -e "s|@SHA256@|${sha}|g" \
+            packaging/arch/PKGBUILD.in > dist/PKGBUILD
+          mv dist/*universal*.apk dist/SimpMusicConnect-android.apk
+          ls -l dist
+
+      - name: Publish
+        run: |
+          gh release delete "$TAG" --cleanup-tag -y || true
+          gh release create "$TAG" dist/* \
+            --target "${{ github.sha }}" --prerelease \
+            --title "SimpMusic Connect (ultima build)" \
+            --notes "Build ${{ github.run_number }} da ${{ github.sha }}. Windows: SimpMusicConnect-setup.exe. Android: SimpMusicConnect-android.apk. Arch: scarica PKGBUILD in una cartella vuota e lancia makepkg -si."

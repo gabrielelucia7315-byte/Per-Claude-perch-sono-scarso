@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,10 +35,13 @@ import com.maxrave.common.SUPPORTED_LOCATION
 import com.maxrave.domain.data.model.intent.GenericIntent
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
+import com.maxrave.domain.mediaservice.handler.PlayerEvent
 import com.maxrave.domain.mediaservice.handler.ToastType
 import com.maxrave.domain.repository.LibrarySyncPhoneRepository
 import com.maxrave.logger.Logger
 import com.maxrave.media3.di.setServiceActivitySession
+import com.maxrave.simpmusic.connect.ConnectPlaybackHandler
+import com.maxrave.simpmusic.connect.UI_PLAYER_HANDLER
 import com.maxrave.simpmusic.service.rss.RssFeedNotifyWork
 import com.maxrave.simpmusic.service.test.notification.NotifyWork
 import com.maxrave.simpmusic.utils.ComposeResUtils
@@ -47,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
 import org.koin.core.context.loadKoinModules
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.simpmusic.crashlytics.pushPlayerError
 import pub.devrel.easypermissions.EasyPermissions
@@ -61,6 +66,9 @@ private var lastLibrarySyncAt = 0L
 // onCreate, as the old per-activity rebuild did. Main thread only.
 private var activityCount = 0
 
+/** One press of a volume key while another device plays: 1/15 of the range, as Android's own steps. */
+private const val REMOTE_VOLUME_STEP = 1f / 15f
+
 @Suppress("DEPRECATION")
 class MainActivity : AppCompatActivity() {
     private val isFirstActivity = ++activityCount == 1
@@ -68,6 +76,7 @@ class MainActivity : AppCompatActivity() {
     val mediaPlayerHandler by inject<MediaPlayerHandler>()
     val dataStoreManager: DataStoreManager by inject()
     private val librarySync: LibrarySyncPhoneRepository by inject()
+    private val uiPlayerHandler: MediaPlayerHandler by inject(named(UI_PLAYER_HANDLER))
 
     private var mBound = false
     private var shouldUnbind = false
@@ -279,6 +288,26 @@ class MainActivity : AppCompatActivity() {
         setContent {
             App(viewModel)
         }
+    }
+
+    /**
+     * While another device of the Connect group is the one playing, the volume keys turn that
+     * device up or down, as Spotify Connect does, instead of this phone's own volume.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val step =
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_UP -> REMOTE_VOLUME_STEP
+                KeyEvent.KEYCODE_VOLUME_DOWN -> -REMOTE_VOLUME_STEP
+                else -> return super.dispatchKeyEvent(event)
+            }
+        val connect = uiPlayerHandler as? ConnectPlaybackHandler
+        if (connect?.remoteDevice?.value == null) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val target = (connect.controlState.value.volume + step).coerceIn(0f, 1f)
+            lifecycleScope.launch { connect.onPlayerEvent(PlayerEvent.UpdateVolume(target)) }
+        }
+        return true
     }
 
     override fun onDestroy() {

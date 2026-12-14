@@ -24,7 +24,7 @@ private fun AudioManager.currentVolumeFraction(): Float {
 }
 
 @Composable
-actual fun rememberDeviceVolumeController(): DeviceVolumeController? {
+actual fun rememberLocalDeviceVolumeController(): DeviceVolumeController? {
     val context = LocalContext.current
     val audioManager =
         remember(context) {
