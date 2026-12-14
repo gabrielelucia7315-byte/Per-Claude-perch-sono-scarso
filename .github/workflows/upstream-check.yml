@@ -1,0 +1,20 @@
+# Compile check for the branches proposed upstream (not part of any proposal).
+name: Upstream proposal compile check
+on:
+  push:
+    branches:
+      - 'ci/upstream-check'
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: 'recursive'
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "microsoft"
+          cache: 'gradle'
+      - run: ./gradlew exportLibraryDefinitions
+      - run: ./gradlew androidApp:assembleDebug :composeApp:compileKotlinJvm
