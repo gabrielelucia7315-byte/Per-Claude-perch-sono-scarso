@@ -1228,4 +1228,6 @@
     <string name="connect_cancel">Annulla</string>
     <string name="connect_volume">Volume</string>
     <string name="connect_copied">Codice copiato</string>
+    <string name="connect_output_section">Dispositivi SimpMusic Connect</string>
+    <string name="connect_output_playing">In riproduzione</string>
 </resources>

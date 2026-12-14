@@ -351,17 +351,6 @@ private fun ThisDeviceCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-
-            if (hasLocalPlayback && state.devices.isNotEmpty()) {
-                HorizontalDivider()
-                state.devices.forEach { device ->
-                    OutlinedButton(onClick = { onTransfer(device.id) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(device.icon(), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.size(8.dp))
-                        Text(stringResource(Res.string.connect_transfer_to, device.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
         }
     }
 }
@@ -373,7 +362,6 @@ private fun DeviceCard(
     onCommand: (ConnectCommand) -> Unit,
     onPlayHere: () -> Unit,
 ) {
-    var showQueue by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -424,95 +412,6 @@ private fun DeviceCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-            }
-
-            ProgressRow(device = device, now = now, onSeek = { onCommand(ConnectCommand.Seek(it)) })
-
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = { onCommand(ConnectCommand.ToggleShuffle) }) {
-                    Icon(
-                        SimpIcons.Shuffle,
-                        contentDescription = null,
-                        tint = if (device.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                IconButton(onClick = { onCommand(ConnectCommand.Previous) }) {
-                    Icon(SimpIcons.SkipPrevious, contentDescription = null)
-                }
-                FilledTonalButton(
-                    onClick = { onCommand(ConnectCommand.SetPlaying(!device.isPlaying)) },
-                    modifier = Modifier.size(56.dp),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Icon(if (device.isPlaying) SimpIcons.Pause else SimpIcons.PlayArrow, contentDescription = null)
-                }
-                IconButton(onClick = { onCommand(ConnectCommand.Next) }) {
-                    Icon(SimpIcons.SkipNext, contentDescription = null)
-                }
-                IconButton(onClick = { onCommand(ConnectCommand.ToggleRepeat) }) {
-                    Icon(
-                        if (device.repeat == 2) SimpIcons.RepeatOne else SimpIcons.Repeat,
-                        contentDescription = null,
-                        tint = if (device.repeat != 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            device.volume?.let { level ->
-                VolumeRow(level = level, onVolume = { onCommand(ConnectCommand.Volume(it)) })
-            }
-
-            if (device.queue.isNotEmpty()) {
-                TextButton(onClick = { showQueue = !showQueue }, contentPadding = PaddingValues(0.dp)) {
-                    Icon(SimpIcons.QueueMusic, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(Res.string.connect_queue))
-                }
-                if (showQueue) {
-                    Column {
-                        device.queue.forEachIndexed { i, item ->
-                            val absolute = device.queueOffset + i
-                            val current = absolute == device.queueIndex
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onCommand(ConnectCommand.PlayIndex(absolute)) }
-                                    .padding(vertical = 6.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                AsyncImage(
-                                    model = item.thumbnail,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)),
-                                )
-                                Spacer(Modifier.size(10.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        item.title,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        item.artist,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }
