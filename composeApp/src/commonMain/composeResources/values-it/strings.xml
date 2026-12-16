@@ -1230,4 +1230,18 @@
     <string name="connect_copied">Codice copiato</string>
     <string name="connect_output_section">Dispositivi SimpMusic Connect</string>
     <string name="connect_output_playing">In riproduzione</string>
+    <string name="connect_queue_of">Coda di %1$s</string>
+    <string name="connect_notification_on">su %1$s</string>
+    <string name="connect_mode_transfer">Trasferisci</string>
+    <string name="connect_mode_multi">Più dispositivi</string>
+    <string name="connect_group_leader">Guida il gruppo</string>
+    <string name="connect_group_member">Suona insieme</string>
+    <string name="connect_delay">Ritardo</string>
+    <string name="connect_calibrate">Regola il ritardo a orecchio</string>
+    <string name="connect_calibrate_hint">Metti il telefono vicino all'altro dispositivo, senza cuffie. Resta muto e ascolta per 6 secondi.</string>
+    <string name="connect_calibrating">In ascolto…</string>
+    <string name="connect_calibrate_done">Ritardo di questo dispositivo impostato a %1$s ms</string>
+    <string name="connect_calibrate_unsure">Non sono riuscito a capirlo. Prova più forte, o con una canzone dal ritmo marcato.</string>
+    <string name="connect_calibrate_no_permission">Serve il permesso del microfono</string>
+    <string name="connect_calibrate_not_playing">Questo telefono deve suonare nel gruppo</string>
 </resources>

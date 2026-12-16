@@ -77,9 +77,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.continue_playing
+import simpmusic.composeapp.generated.resources.connect_queue_of
 import simpmusic.composeapp.generated.resources.endless_queue
 import simpmusic.composeapp.generated.resources.now_playing
 import simpmusic.composeapp.generated.resources.radio_mix
+import com.maxrave.simpmusic.connect.ConnectPlaybackHandler
 import com.maxrave.simpmusic.connect.UI_PLAYER_HANDLER
 import org.koin.core.qualifier.named
 
@@ -409,6 +411,11 @@ private fun AppleMusicContinuePlayingHeader(
             dataStoreManager.endlessQueue.map { it == DataStoreManager.TRUE }
         }
     val endlessQueueEnabled by endlessQueueFlow.collectAsStateWithLifecycle(initialValue = false)
+    // While another device of the Connect group plays, this is that device's queue: say so.
+    val connectRemote by (koinInject<MediaPlayerHandler>(named(UI_PLAYER_HANDLER)) as? ConnectPlaybackHandler)
+        ?.remoteDevice
+        ?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf(null) }
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Two stacked lines instead of one "Continue Playing": the small label says WHAT this
@@ -429,7 +436,16 @@ private fun AppleMusicContinuePlayingHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                connectRemote?.let { device ->
+                    Text(
+                        text = stringResource(Res.string.connect_queue_of, device.name),
+                        style = typography.queueSectionSubtitle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
+            if (connectRemote != null) return@Row
             // The switch needs its own label, exactly like the queue sheet's — unlabelled it
             // reads as a mystery toggle.
             Text(

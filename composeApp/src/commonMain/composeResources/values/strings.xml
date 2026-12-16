@@ -1344,4 +1344,18 @@
     <string name="connect_copied">Code copied</string>
     <string name="connect_output_section">Devices on SimpMusic Connect</string>
     <string name="connect_output_playing">Playing</string>
+    <string name="connect_queue_of">Queue of %1$s</string>
+    <string name="connect_notification_on">on %1$s</string>
+    <string name="connect_mode_transfer">Move</string>
+    <string name="connect_mode_multi">Multiple devices</string>
+    <string name="connect_group_leader">Leads the group</string>
+    <string name="connect_group_member">Playing along</string>
+    <string name="connect_delay">Delay</string>
+    <string name="connect_calibrate">Adjust the delay by ear</string>
+    <string name="connect_calibrate_hint">Put this phone next to the other device, no headphones. It stays muted and listens for 6 seconds.</string>
+    <string name="connect_calibrating">Listening…</string>
+    <string name="connect_calibrate_done">Delay of this device set to %1$s ms</string>
+    <string name="connect_calibrate_unsure">Couldn\'t tell. Try louder, or with a song with a clear beat.</string>
+    <string name="connect_calibrate_no_permission">Microphone permission needed</string>
+    <string name="connect_calibrate_not_playing">This phone has to be playing in the group</string>
 </resources>

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -78,8 +80,6 @@ import simpmusic.composeapp.generated.resources.audio_output_wired
 import com.maxrave.domain.data.model.connect.ConnectStatus
 import com.maxrave.domain.repository.ConnectRepository
 import com.maxrave.simpmusic.connect.ConnectPlaybackHandler
-import com.maxrave.simpmusic.ui.icon.Computer
-import simpmusic.composeapp.generated.resources.connect_output_playing
 import simpmusic.composeapp.generated.resources.connect_output_section
 
 /**
@@ -150,7 +150,8 @@ internal fun AppleMusicOutputSheet(
             contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         ) {
             SheetSurface {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Scrolls once a group's delay rows make it taller than the screen.
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Spacer(modifier = Modifier.height(5.dp))
                     Box(
                         modifier =
@@ -210,26 +211,11 @@ internal fun AppleMusicOutputSheet(
                             color = colors.subtitle,
                             modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 4.dp),
                         )
-                        connectState.devices.forEach { device ->
-                            val selected = remoteDevice?.id == device.id
-                            OutputRow(
-                                icon = if (device.platform == "android" || device.platform == "ios") SimpIcons.Smartphone else SimpIcons.Computer,
-                                name = device.name,
-                                status =
-                                    when {
-                                        selected -> stringResource(Res.string.connect_output_playing)
-                                        device.track != null -> device.track?.let { "${it.title} · ${it.artist}" }
-                                        else -> null
-                                    },
-                                selected = selected,
-                                colors = colors,
-                                onClick = {
-                                    if (castState.isRemote) cast.disconnect()
-                                    connectPlayback.playOn(device.id)
-                                    closeSheet()
-                                },
-                            )
-                        }
+                        ColumnConnectOutputs(
+                            colors = colors,
+                            beforePick = { if (castState.isRemote) cast.disconnect() },
+                            closeSheet = closeSheet,
+                        )
                     }
                     if (cast.receivers.isNotEmpty()) {
                         HorizontalDivider(

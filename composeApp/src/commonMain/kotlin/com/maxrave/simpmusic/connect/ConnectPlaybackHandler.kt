@@ -102,10 +102,14 @@ class ConnectPlaybackHandler(
                 }
                 val withTrack = state.devices.filter { it.track != null }
                 val current = chosenId.value
+                val leader = state.followingId?.takeIf { id -> withTrack.any { it.id == id } }
                 when {
+                    // Playing along with another device: the controls here drive that one, which
+                    // the whole group follows.
+                    leader != null -> chosenId.value = leader
                     localPlaying -> chosenId.value = null
-                    current != null && withTrack.any { it.id == current } -> Unit
-                    else -> chosenId.value = withTrack.firstOrNull { it.isPlaying }?.id
+                    current != null && withTrack.any { it.id == current && it.followingId == null } -> Unit
+                    else -> chosenId.value = withTrack.firstOrNull { it.isPlaying && it.followingId == null }?.id
                 }
             }
         }

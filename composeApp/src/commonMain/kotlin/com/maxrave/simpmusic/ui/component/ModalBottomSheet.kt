@@ -268,6 +268,7 @@ import simpmusic.composeapp.generated.resources.downloading_audio
 import simpmusic.composeapp.generated.resources.downloading_video
 import simpmusic.composeapp.generated.resources.edit_thumbnail
 import simpmusic.composeapp.generated.resources.edit_title
+import simpmusic.composeapp.generated.resources.connect_queue_of
 import simpmusic.composeapp.generated.resources.endless_queue
 import simpmusic.composeapp.generated.resources.error_occurred
 import simpmusic.composeapp.generated.resources.extract_source
@@ -1193,16 +1194,30 @@ fun QueueBottomSheet(
                                 .fillMaxWidth()
                                 .padding(10.dp),
                     )
+                    // While another device of the Connect group plays, this is that device's queue: say so.
+                    val connectRemote by sharedViewModel.remoteDevice.collectAsStateWithLifecycle()
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(Res.string.queue),
-                            style = typo().titleMedium,
+                        Column(
                             modifier =
                                 Modifier
                                     .padding(horizontal = 20.dp)
                                     .weight(1f),
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.queue),
+                                style = typo().titleMedium,
+                            )
+                            connectRemote?.let { device ->
+                                Text(
+                                    text = stringResource(Res.string.connect_queue_of, device.name),
+                                    style = typo().bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (connectRemote == null) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = stringResource(Res.string.endless_queue),
                                 style = typo().bodySmall,

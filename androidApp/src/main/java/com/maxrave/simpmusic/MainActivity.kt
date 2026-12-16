@@ -41,6 +41,7 @@ import com.maxrave.domain.repository.LibrarySyncPhoneRepository
 import com.maxrave.logger.Logger
 import com.maxrave.media3.di.setServiceActivitySession
 import com.maxrave.simpmusic.connect.ConnectPlaybackHandler
+import com.maxrave.simpmusic.connect.ConnectSessionBridge
 import com.maxrave.simpmusic.connect.UI_PLAYER_HANDLER
 import com.maxrave.simpmusic.service.rss.RssFeedNotifyWork
 import com.maxrave.simpmusic.service.test.notification.NotifyWork
@@ -153,6 +154,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             startMusicService()
         }
+        // The notification and the lock screen follow another device of the Connect group while this one plays nothing.
+        ConnectSessionBridge.start()
         Logger.d("MainActivity", "onCreate: ")
         val data = (intent?.data ?: intent?.getStringExtra(Intent.EXTRA_TEXT)?.toUri())?.toKmpUriOrNull()
         if (data != null) {
